@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <title>Is Jeroen weer vrij?</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background: linear-gradient(to bottom, #87CEFA, #f0f8ff);
+            padding: 50px;
+        }
+        h1 {
+            font-size: 3em;
+        }
+        .weather {
+            font-size: 1.5em;
+            margin: 20px 0;
+        }
+        .result {
+            font-size: 2em;
+            font-weight: bold;
+            margin-top: 30px;
+        }
+        .sunny { color: green; }
+        .rainy { color: red; }
+        button {
+            margin-top: 30px;
+            padding: 10px 20px;
+            font-size: 1em;
+            cursor: pointer;
+        }
+        .counter {
+            margin-top: 20px;
+            font-size: 1.2em;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Is Jeroen weer vrij?</h1>
+
+<div class="weather" id="weather"></div>
+<div class="result" id="result"></div>
+
+<button onclick="checkAgain()">Check opnieuw (maar we weten het antwoord al 😂)</button>
+
+<div class="counter" id="counter"></div>
+
+<script>
+    let freeDays = localStorage.getItem("jeroenVrij") || 0;
+
+    function generateDay() {
+        const today = new Date().toLocaleDateString("nl-NL");
+
+        const weatherOptions = [
+            { type: "Zonnig ☀️", chance: 0.95 },
+            { type: "Half bewolkt ⛅", chance: 0.7 },
+            { type: "Bewolkt ☁️", chance: 0.3 },
+            { type: "Regen 🌧️", chance: 0.1 }
+        ];
+
+        const randomWeather = weatherOptions[Math.floor(Math.random() * weatherOptions.length)];
+
+        document.getElementById("weather").innerHTML =
+            `Datum: ${today} <br> Weer: ${randomWeather.type}`;
+
+        const random = Math.random();
+
+        let resultText = "";
+        let className = "";
+
+        if (random < randomWeather.chance) {
+            const excuses = [
+                "JA 😂 Jeroen voelt zich ineens niet zo lekker",
+                "JA 😎 'Thuiswerken' (lees: terras)",
+                "JA 🍻 Hij is spontaan 'druk bezig'",
+                "JA 🤒 Iets met hoofdpijn… toevallig zon buiten",
+                "JA 🏖️ Hij is mentaal al weekend"
+            ];
+
+            resultText = excuses[Math.floor(Math.random() * excuses.length)];
+            className = "sunny";
+
+            freeDays++;
+            localStorage.setItem("jeroenVrij", freeDays);
+        } else {
+            const braaf = [
+                "Nee 😇 vandaag werkt hij braaf",
+                "Nee 💼 wonder boven wonder aanwezig",
+                "Nee 👀 iedereen is verbaasd",
+                "Nee 📅 blijkbaar toch gepland werk"
+            ];
+
+            resultText = braaf[Math.floor(Math.random() * braaf.length)];
+            className = "rainy";
+        }
+
+        document.getElementById("result").innerHTML = resultText;
+        document.getElementById("result").className = "result " + className;
+
+        document.getElementById("counter").innerHTML =
+            `Aantal 'vrije' dagen van Jeroen: <b>${freeDays}</b>`;
+    }
+
+    function checkAgain() {
+        generateDay();
+    }
+
+    generateDay();
+</script>
+
+</body>
+</html>
